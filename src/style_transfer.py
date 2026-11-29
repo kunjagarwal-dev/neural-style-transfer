@@ -4,9 +4,8 @@ from src.losses import content_loss, style_grams, style_loss, total_variation_lo
 
 
 def run_style_transfer(extractor, content, style, steps=500,
-                       content_weight=1.0, style_weight=1e4,
-                       tv_weight=0.0 ,lr=0.02, log_every=100):
-    
+                       content_weight=1.0, style_weight=1e4, tv_weight=0.0,
+                       lr=0.02, log_every=100, callback=None):
     with torch.no_grad():
         content_target = extractor(content)["conv4_2"].detach()
         target_grams = {k: v.detach() for k, v in style_grams(extractor(style)).items()}
@@ -31,6 +30,9 @@ def run_style_transfer(extractor, content, style, steps=500,
 
         history.append((i, c.item(), s.item(), total.item(), tv.item()))
         if log_every and i % log_every == 0:
-            print(f"step {i}: c={c.item():.4f}  s={s.item():.4f}  total={total.item():.4f}  tv={tv.item():.4f}")
+            print(f"step {i}: c={c.item():.4f}  s={s.item():.4f}  "
+                  f"total={total.item():.4f}  tv={tv.item():.4f}")
+        if callback:
+            callback(i, steps)
 
     return image.detach(), history

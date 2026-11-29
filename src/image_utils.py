@@ -1,15 +1,23 @@
 from PIL import Image, ImageOps
 from torchvision import transforms
 
-def load_image(path, max_size, device):
-    image = Image.open(path).convert("RGB")
 
+def pil_to_tensor(image, max_size, device):
+    image = image.convert("RGB")
     image = ImageOps.contain(image, (max_size, max_size), method=Image.Resampling.LANCZOS)
+    tensor = transforms.ToTensor()(image).unsqueeze(0)   # [1, 3, H, W], 0..1
+    return tensor.to(device)
 
-    image_tensor = transforms.ToTensor()(image).view(1, 3, image.size[1], image.size[0]).to(device)
-    return image_tensor
+
+def load_image(path, max_size, device):
+    with Image.open(path) as image:
+        return pil_to_tensor(image, max_size, device)
+
+
+def tensor_to_pil(tensor):
+    tensor = tensor.detach().cpu().clamp(0, 1).squeeze(0)
+    return transforms.ToPILImage()(tensor)
+
 
 def save_image(tensor, path):
-    tensor = tensor.clone().detach().cpu().squeeze(0)
-    image = transforms.ToPILImage()(tensor)
-    image.save(path)
+    tensor_to_pil(tensor).save(path)
