@@ -24,6 +24,8 @@ models/*
 # Data: keep folders, ignore images by default (add only ones you may share)
 data/content/*
 data/style/*
+!data/style/starry_night.jpg
+!data/style/great_wave.jpg
 !data/content/.gitkeep
 !data/style/.gitkeep
 
